@@ -1,0 +1,80 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Beginner Code Checker</title>
+  <meta name="description" content="Check your HTML code for mistakes and learn best practices with this free beginner-friendly tool.">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
+    h1 { color: #333; text-align: center; }
+    textarea { width: 100%; height: 300px; font-size: 14px; border-radius: 8px; padding: 10px; border: 1px solid #aaa; resize: none; font-family: monospace; }
+    button { margin-top: 15px; padding: 10px 20px; font-size: 16px; border: none; background: #0078ff; color: white; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #005fcc; }
+    .download-btn { display: inline-block; margin-top: 10px; padding: 8px 15px; background: #28a745; color: white; border-radius: 6px; text-decoration: none; }
+    .download-btn:hover { background: #218838; }
+    #output { margin-top: 20px; padding: 15px; border-radius: 8px; background: #fff; border: 1px solid #ddd; font-family: monospace; }
+    .error { color: red; font-weight: bold; }
+    .suggestion { color: green; }
+    li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <h1>🚀 Advanced Beginner Code Checker</h1>
+  <p>Paste your HTML code below and click "Check Code".</p>
+  <textarea id="codeInput" placeholder="Write or paste your HTML code here..."></textarea><br>
+  <button onclick="checkCode()">Check Code</button>
+  <a href="index.html" download="BeginnerCodeChecker.html" class="download-btn">💾 Download this tool</a>
+  <div id="output"></div>
+
+  <script>
+    function checkCode() {
+      const code = document.getElementById("codeInput").value;
+      const errors = [];
+      const suggestions = [];
+
+      function checkTag(tag, required=true) {
+        const regex = new RegExp(`<${tag}[\\s>]`, "i");
+        const openCount = (code.match(new RegExp(`<${tag}[\\s>]`, "gi")) || []).length;
+        const closeCount = (code.match(new RegExp(`</${tag}>`, "gi")) || []).length;
+
+        if (required && !regex.test(code)) {
+          errors.push(`Missing <${tag}> tag.`);
+          suggestions.push(`Add <${tag}> ... </${tag}> at the proper place.`);
+        }
+        if (openCount > closeCount) {
+          errors.push(`Unclosed <${tag}> tag.`);
+          suggestions.push(`Ensure every <${tag}> has a corresponding </${tag}>.`);
+        }
+      }
+
+      ["html", "head", "title", "body"].forEach(tag => checkTag(tag));
+      ["h1", "h2", "p", "a", "img", "div"].forEach(tag => checkTag(tag, false));
+
+      const imgTags = code.match(/<img[^>]*>/gi) || [];
+      imgTags.forEach((img, idx) => {
+        if (!/alt\\s*=/.test(img)) {
+          errors.push(`<img> tag on line ${idx+1} missing alt attribute.`);
+          suggestions.push(`Add alt="description" for accessibility.`);
+        }
+      });
+
+      const aTags = code.match(/<a[^>]*>/gi) || [];
+      aTags.forEach((a, idx) => {
+        if (!/href\\s*=/.test(a)) {
+          errors.push(`<a> tag on line ${idx+1} missing href attribute.`);
+          suggestions.push(`Add href="URL" to link properly.`);
+        }
+      });
+
+      const output = document.getElementById("output");
+      if (errors.length === 0) {
+        output.innerHTML = "<p class='suggestion'>✅ No major mistakes found. Great job!</p>";
+      } else {
+        output.innerHTML = "<p class='error'>⚠️ Mistakes Found:</p><ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+        output.innerHTML += "<p class='suggestion'>💡 Suggestions:</p><ul>" + suggestions.map(s => `<li>${s}</li>`).join("") + "</ul>";
+      }
+    }
+  </script>
+</body>
+</html>
